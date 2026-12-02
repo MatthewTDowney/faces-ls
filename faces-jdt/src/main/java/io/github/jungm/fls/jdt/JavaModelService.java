@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -192,7 +193,12 @@ final class JavaModelService implements JavaQueries {
 
     /** The project with the longest location that contains {@code path}. */
     private static IJavaProject findProject(String path) throws JavaModelException {
-        Path target = Path.of(path).toAbsolutePath().normalize();
+        Path target;
+        try {
+            target = Path.of(path).toAbsolutePath().normalize();
+        } catch (InvalidPathException e) {
+            return null;
+        }
         IJavaProject best = null;
         int bestLength = -1;
         for (IJavaProject project : javaProjects()) {
